@@ -1,0 +1,26 @@
+name: Deploy MySQL Schema to AWS RDS
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install MySQL Client
+      run: sudo apt-get install -y mysql-client
+
+    - name: Deploy SQL
+      env:
+        DB_HOST: ${{ secrets.DB_HOST }}
+        DB_USER: ${{ secrets.DB_USER }}
+        DB_PASS: ${{ secrets.DB_PASSWORD }}
+        DB_NAME: ${{ secrets.DB_NAME }}
+      run: |
+        for file in schema/*.sql; do
+          mysql -h $DB_HOST -u $DB_USER -p$DB_PASS $DB_NAME < $file
+        done
